@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>G1694: Jade Pyrometer</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <!-- Phaser renders inside #game-container -->
+    <div id="game-container"></div>
+
+    <!-- In-Game HUD Overlay -->
+    <div id="hud" class="hud hidden" aria-label="Game HUD">
+      <div class="hud-left">
+        <div class="hud-pill hud-health" title="Health & Lives">
+          <div id="hud-hearts" class="hearts-row"></div>
+          <span id="hud-lives" class="lives-badge">x3</span>
+        </div>
+        <div class="hud-pill hud-crystals" title="Jade Crystals Collected">
+          <span class="gem-icon" aria-hidden="true">◆</span>
+          <span id="hud-crystals">0 / 0</span>
+        </div>
+        <div id="hud-key-pill" class="hud-pill hud-key hidden" title="Ancient Jade Key">
+          <span class="key-icon" aria-hidden="true">⚷</span>
+          <span id="hud-keys">1</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div id="hud-level-name" class="level-title">1. Jade Forest</div>
+        <div class="progress-track" title="Level Progress">
+          <div id="hud-progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-pill hud-score">
+          <span class="score-label">SCORE</span>
+          <span id="hud-score">00000</span>
+        </div>
+        <button id="btn-hud-sound" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+        <button id="btn-hud-pause" class="icon-btn" title="Pause (ESC)" aria-label="Pause Game">⏸</button>
+      </div>
+    </div>
+
+    <!-- Floating Lore / Toast Banner -->
+    <div id="toast-banner" class="toast-banner hidden" role="status">
+      <div id="toast-title" class="toast-title"></div>
+      <div id="toast-body" class="toast-body"></div>
+    </div>
+
+    <!-- Main Menu Overlay (layered over animated MenuScene canvas) -->
+    <div id="screen-menu" class="ui-screen hidden">
+      <div class="menu-card">
+        <div class="emblem-badge">G1694 • ANCIENT JADE KINGDOM</div>
+        <h1 class="game-title">
+          <span class="title-code">G1694</span>
+          <span class="title-main">JADE PYROMETER</span>
+        </h1>
+        <p class="game-subtitle">Unveil the luminous relic beneath the emerald ruins</p>
+
+        <div class="menu-buttons">
+          <button id="btn-play" class="jade-btn primary">▶ PLAY ADVENTURE</button>
+          <button id="btn-continue" class="jade-btn accent hidden">⏩ CONTINUE JOURNEY</button>
+          <button id="btn-levels" class="jade-btn">🗺 LEVEL SELECTION</button>
+          <button id="btn-howto" class="jade-btn">📜 HOW TO PLAY</button>
+          <div class="menu-row">
+            <button id="btn-menu-sound" class="jade-btn half">🔊 SOUND: ON</button>
+            <button id="btn-settings" class="jade-btn half">⚙ SETTINGS</button>
+          </div>
+        </div>
+
+        <div id="menu-stats-bar" class="menu-stats-bar">
+          <span>Best Score: <strong id="menu-best-score">0</strong></span>
+          <span>•</span>
+          <span>Crystals: <strong id="menu-total-crystals">0</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level Selection Modal -->
+    <div id="screen-levels" class="ui-screen modal-backdrop hidden">
+      <div class="modal-panel wide">
+        <div class="modal-header">
+          <h2>SELECT STAGE</h2>
+          <button class="close-x" data-close="screen-levels" aria-label="Close">✕</button>
+        </div>
+        <div id="level-grid" class="level-grid"></div>
+        <div class="modal-footer">
+          <button class="jade-btn" data-close="screen-levels">← BACK TO MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- How To Play Modal -->
+    <div id="screen-howto" class="ui-screen modal-backdrop hidden">
+      <div class="modal-panel wide">
+        <div class="modal-header">
+          <h2>HOW TO PLAY</h2>
+          <button class="close-x" data-close="screen-howto" aria-label="Close">✕</button>
+        </div>
+        <div class="howto-grid">
+          <div class="howto-box">
+            <h3>CONTROLS</h3>
+            <ul class="key-list">
+              <li><kbd>A</kbd> / <kbd>D</kbd> or <kbd>←</kbd> / <kbd>→</kbd> — Move Left &amp; Right</li>
+              <li><kbd>SPACE</kbd> / <kbd>W</kbd> / <kbd>↑</kbd> — Jump &amp; Double Jump</li>
+              <li><kbd>E</kbd> — Interact (Switches, Doors, Tablets, Pyrometer)</li>
+              <li><kbd>ESC</kbd> or <kbd>P</kbd> — Pause / Resume</li>
+            </ul>
+          </div>
+          <div class="howto-box">
+            <h3>ADVENTURE TIPS</h3>
+            <ul class="tip-list">
+              <li>Collect glowing <strong>Jade Crystals</strong> for high scores and bonus rewards.</li>
+              <li>Jump onto enemies from above to defeat slimes and beetles safely!</li>
+              <li>Find <strong>Jade Keys</strong> and activate <strong>Rune Pillars</strong> to unlock temple gates.</li>
+              <li>Touch <strong>Lantern Checkpoints</strong> to save your respawn point.</li>
+              <li>Search high ledges and hidden alcoves for secret <strong>Jade Relics</strong>.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="jade-btn primary" data-close="screen-howto">GOT IT!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="screen-settings" class="ui-screen modal-backdrop hidden">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <h2>SETTINGS</h2>
+          <button class="close-x" data-close="screen-settings" aria-label="Close">✕</button>
+        </div>
+        <div class="settings-list">
+          <div class="setting-item">
+            <label for="setting-mute">Master Sound</label>
+            <button id="setting-mute" class="jade-btn small">ON</button>
+          </div>
+          <div class="setting-item">
+            <label for="setting-music">Music Volume <span id="val-music">70%</span></label>
+            <input id="setting-music" type="range" min="0" max="100" value="70" />
+          </div>
+          <div class="setting-item">
+            <label for="setting-sfx">SFX Volume <span id="val-sfx">80%</span></label>
+            <input id="setting-sfx" type="range" min="0" max="100" value="80" />
+          </div>
+          <div class="setting-item">
+            <label for="setting-difficulty">Difficulty</label>
+            <select id="setting-difficulty" class="jade-select">
+              <option value="normal">Adventurer (3 Hearts)</option>
+              <option value="explorer">Explorer (5 Hearts)</option>
+            </select>
+          </div>
+          <div class="setting-item">
+            <label for="setting-touch">Touch Controls</label>
+            <select id="setting-touch" class="jade-select">
+              <option value="auto">Auto (Mobile Only)</option>
+              <option value="on">Always On</option>
+              <option value="off">Always Off</option>
+            </select>
+          </div>
+          <div class="setting-item">
+            <label>Saved Progress</label>
+            <button id="btn-reset-save" class="jade-btn danger small">RESET PROGRESS</button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="jade-btn primary" data-close="screen-settings">SAVE &amp; CLOSE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="screen-pause" class="ui-screen modal-backdrop hidden">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <h2>GAME PAUSED</h2>
+        </div>
+        <div class="menu-buttons">
+          <button id="btn-resume" class="jade-btn primary">▶ CONTINUE</button>
+          <button id="btn-pause-restart" class="jade-btn">↻ RESTART LEVEL</button>
+          <button id="btn-pause-settings" class="jade-btn">⚙ SETTINGS</button>
+          <button id="btn-pause-menu" class="jade-btn danger">🏠 MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level Complete Overlay -->
+    <div id="screen-level-complete" class="ui-screen modal-backdrop hidden">
+      <div class="modal-panel">
+        <div class="emblem-badge">STAGE CLEARED</div>
+        <h2 id="lc-title" class="end-heading jade-glow">LEVEL COMPLETE!</h2>
+        <div class="stats-summary">
+          <div class="stat-row"><span>Jade Crystals</span><strong id="lc-crystals">0 / 0</strong></div>
+          <div class="stat-row"><span>Secret Relic</span><strong id="lc-relic">Not Found</strong></div>
+          <div class="stat-row"><span>Stage Score</span><strong id="lc-score">0</strong></div>
+          <div class="stat-row total"><span>Total Score</span><strong id="lc-total-score">0</strong></div>
+        </div>
+        <div class="menu-buttons">
+          <button id="btn-lc-next" class="jade-btn primary">▶ CONTINUE TO NEXT STAGE</button>
+          <button id="btn-lc-restart" class="jade-btn">↻ REPLAY STAGE</button>
+          <button id="btn-lc-menu" class="jade-btn">🏠 MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="screen-gameover" class="ui-screen modal-backdrop hidden">
+      <div class="modal-panel">
+        <div class="emblem-badge danger-badge">SHATTERED IN THE RUINS</div>
+        <h2 class="end-heading danger-glow">GAME OVER</h2>
+        <p class="end-sub">The ancient guardians proved formidable, yet the jade flame still calls.</p>
+        <div class="stats-summary">
+          <div class="stat-row"><span>Stage</span><strong id="go-level">1. Jade Forest</strong></div>
+          <div class="stat-row"><span>Crystals Collected</span><strong id="go-crystals">0 / 0</strong></div>
+          <div class="stat-row total"><span>Current Score</span><strong id="go-score">0</strong></div>
+        </div>
+        <div class="menu-buttons">
+          <button id="btn-go-continue" class="jade-btn primary">▶ CONTINUE (RETRY STAGE)</button>
+          <button id="btn-go-restart" class="jade-btn">↻ RESTART ADVENTURE</button>
+          <button id="btn-go-menu" class="jade-btn">🏠 MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Final Victory Overlay -->
+    <div id="screen-victory" class="ui-screen modal-backdrop hidden">
+      <div class="modal-panel wide">
+        <div class="emblem-badge gold-badge">THE JADE PYROMETER AWAKENS</div>
+        <h2 class="end-heading gold-glow">VICTORY!</h2>
+        <p class="end-sub">
+          You harmonized the ancient energy of the <strong>Jade Pyrometer</strong> and restored emerald light across the G1694 Kingdom!
+        </p>
+        <div class="stats-summary">
+          <div class="stat-row"><span>Total Crystals Collected</span><strong id="vic-crystals">0 / 0</strong></div>
+          <div class="stat-row"><span>Secret Relics Found</span><strong id="vic-relics">0 / 5</strong></div>
+          <div class="stat-row total"><span>Final Kingdom Score</span><strong id="vic-score">0</strong></div>
+        </div>
+        <div class="menu-buttons">
+          <button id="btn-vic-playagain" class="jade-btn primary">▶ PLAY AGAIN</button>
+          <button id="btn-vic-levels" class="jade-btn">🗺 LEVEL SELECTION</button>
+          <button id="btn-vic-menu" class="jade-btn">🏠 MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile / Touch On-Screen Controls -->
+    <div id="touch-controls" class="touch-controls hidden" aria-label="Touch Controls">
+      <div class="touch-left">
+        <button id="touch-left" class="touch-btn dir" aria-label="Move Left">◀</button>
+        <button id="touch-right" class="touch-btn dir" aria-label="Move Right">▶</button>
+      </div>
+      <div class="touch-right">
+        <button id="touch-interact" class="touch-btn action" aria-label="Interact">E</button>
+        <button id="touch-jump" class="touch-btn jump" aria-label="Jump">▲</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Local Phaser 3 Engine -->
+  <script src="lib/phaser.min.js"></script>
+
+  <!-- Game Config & Core Systems -->
+  <script src="src/config/gameConfig.js"></script>
+  <script src="src/systems/SaveManager.js"></script>
+  <script src="src/systems/AudioSystem.js"></script>
+  <script src="src/systems/TextureGenerator.js"></script>
+
+  <!-- Level Data -->
+  <script src="src/data/levels.js"></script>
+
+  <!-- Entities -->
+  <script src="src/entities/Player.js"></script>
+  <script src="src/entities/Enemy.js"></script>
+  <script src="src/entities/InteractiveObjects.js"></script>
+
+  <!-- UI Controllers -->
+  <script src="src/ui/HUD.js"></script>
+  <script src="src/ui/TouchControls.js"></script>
+  <script src="src/ui/MenuController.js"></script>
+
+  <!-- Phaser Scenes -->
+  <script src="src/scenes/BootScene.js"></script>
+  <script src="src/scenes/MenuScene.js"></script>
+  <script src="src/scenes/GameScene.js"></script>
+
+  <!-- Bootstrap -->
+  <script src="src/main.js"></script>
+</body>
+</html>
