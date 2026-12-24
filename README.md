@@ -39,6 +39,10 @@ Because Phaser 3 (`lib/phaser.min.js`) and all sprites/audio are bundled locally
   python -m http.server 8080
   ```
 
+## Run the Level Data Checks
+
+Open `tests/level-data.test.html` directly in a browser to check stage IDs, map bounds, platform dimensions, moving-object ranges, puzzle references, and stage completion targets. The checks use the game's level data and require no package installation.
+
 ---
 
 ## Controls
