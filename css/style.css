@@ -197,6 +197,11 @@ html, body {
   transform: translateY(-1px);
 }
 
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
 /* ---------------- Toast / Lore Banner ---------------- */
 .toast-banner {
   position: absolute;
@@ -737,5 +742,14 @@ kbd {
     width: 28px;
     height: 28px;
     font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }
