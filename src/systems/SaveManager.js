@@ -29,32 +29,93 @@ window.G1694.SaveManager = (function () {
 
   let cache = null;
 
+  function isRecord(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
+  }
+
+  function boundedInteger(value, fallback, max = Number.MAX_SAFE_INTEGER) {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return fallback;
+    return Math.floor(Math.max(0, Math.min(max, number)));
+  }
+
+  function normalizeSettings(settings, defaults) {
+    return {
+      muted: typeof settings.muted === "boolean" ? settings.muted : defaults.muted,
+      musicVolume: normalizeVolume(settings.musicVolume, defaults.musicVolume),
+      sfxVolume: normalizeVolume(settings.sfxVolume, defaults.sfxVolume),
+      difficulty: settings.difficulty === "explorer" || settings.difficulty === "normal"
+        ? settings.difficulty
+        : defaults.difficulty,
+      touchControls: ["auto", "on", "off"].includes(settings.touchControls)
+        ? settings.touchControls
+        : defaults.touchControls
+    };
+  }
+
+  function normalizeVolume(value, fallback) {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return fallback;
+    return Math.max(0, Math.min(1, number));
+  }
+
+  function normalizeLevel(level, defaults) {
+    const source = isRecord(level) ? level : {};
+    const totalCrystals = boundedInteger(source.totalCrystals, defaults.totalCrystals);
+    return {
+      completed: typeof source.completed === "boolean" ? source.completed : defaults.completed,
+      bestScore: boundedInteger(source.bestScore, defaults.bestScore),
+      bestCrystals: boundedInteger(source.bestCrystals, defaults.bestCrystals, totalCrystals),
+      totalCrystals,
+      secretFound: typeof source.secretFound === "boolean" ? source.secretFound : defaults.secretFound
+    };
+  }
+
   function load() {
     if (cache) return cache;
     const defaults = getDefaultData();
+    let raw;
     try {
-      const raw = window.localStorage.getItem(KEY);
-      if (!raw) {
-        cache = defaults;
-        return cache;
-      }
-      const parsed = JSON.parse(raw);
-      cache = {
-        unlockedLevel: Math.max(1, Math.min(5, Number(parsed.unlockedLevel) || 1)),
-        totalScore: Number(parsed.totalScore) || 0,
-        settings: Object.assign({}, defaults.settings, parsed.settings || {}),
-        levels: Object.assign({}, defaults.levels)
-      };
-      if (parsed.levels) {
-        for (let i = 1; i <= 5; i++) {
-          if (parsed.levels[i]) {
-            cache.levels[i] = Object.assign({}, defaults.levels[i], parsed.levels[i]);
-          }
-        }
-      }
+      raw = window.localStorage.getItem(KEY);
     } catch (err) {
+      console.warn("Unable to read saved game progress; using defaults.", err);
       cache = defaults;
+      return cache;
     }
+
+    if (!raw) {
+      cache = defaults;
+      return cache;
+    }
+
+    let parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch (err) {
+      console.warn("Saved game progress is invalid; using defaults.", err);
+      cache = defaults;
+      return cache;
+    }
+
+    if (!isRecord(parsed)) {
+      console.warn("Saved game progress has an invalid format; using defaults.");
+      cache = defaults;
+      return cache;
+    }
+
+    const sourceSettings = isRecord(parsed.settings) ? parsed.settings : {};
+    const sourceLevels = isRecord(parsed.levels) ? parsed.levels : {};
+    const levels = {};
+    for (let i = 1; i <= 5; i++) {
+      levels[i] = normalizeLevel(sourceLevels[i], defaults.levels[i]);
+    }
+
+    cache = {
+      unlockedLevel: Math.max(1, Math.min(5, boundedInteger(parsed.unlockedLevel, 1))),
+      totalScore: boundedInteger(parsed.totalScore, 0),
+      settings: normalizeSettings(sourceSettings, defaults.settings),
+      levels
+    };
     return cache;
   }
 
@@ -62,7 +123,7 @@ window.G1694.SaveManager = (function () {
     try {
       window.localStorage.setItem(KEY, JSON.stringify(load()));
     } catch (err) {
-      // Ignore storage quota / privacy mode errors gracefully
+      console.warn("Unable to save game progress; changes will not persist.", err);
     }
   }
 
@@ -72,7 +133,7 @@ window.G1694.SaveManager = (function () {
 
   function updateSettings(partial) {
     const data = load();
-    Object.assign(data.settings, partial);
+    Object.assign(data.settings, normalizeSettings(Object.assign({}, data.settings, partial), data.settings));
     save();
     return data.settings;
   }
