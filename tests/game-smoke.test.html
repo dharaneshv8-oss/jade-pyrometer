@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jade Pyrometer Gameplay Smoke Tests</title>
+  <style>
+    body {
+      background: #04130e;
+      color: #e9fff5;
+      font: 16px system-ui, sans-serif;
+      margin: 2rem;
+    }
+
+    #game-under-test {
+      border: 0;
+      height: 540px;
+      left: -10000px;
+      position: fixed;
+      top: 0;
+      width: 960px;
+    }
+
+    [data-result="failed"] {
+      color: #ff8a96;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Gameplay Smoke Checks</h1>
+    <p id="summary" role="status" aria-live="polite">Starting game…</p>
+    <ol id="results"></ol>
+  </main>
+  <iframe id="game-under-test" title="Game under test" src="../index.html"></iframe>
+  <script src="game-smoke.test.js"></script>
+</body>
+</html>

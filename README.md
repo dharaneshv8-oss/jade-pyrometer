@@ -43,6 +43,10 @@ Because Phaser 3 (`lib/phaser.min.js`) and all sprites/audio are bundled locally
 
 Open `tests/level-data.test.html` directly in a browser to check stage IDs, map bounds, platform dimensions, moving-object ranges, puzzle references, and stage completion targets. The checks use the game's level data and require no package installation.
 
+## Run the Gameplay Smoke Checks
+
+Start the local HTTP server, then open `http://localhost:8194/tests/game-smoke.test.html`. The browser-based smoke checks boot the Phaser game, initialize all five stages, verify their collectibles and goals, and exercise pause/resume. No package installation is required.
+
 ---
 
 ## Controls
@@ -83,6 +87,8 @@ jade pyrometer/
     │   └── GameScene.js            # Core platformer gameplay loop
     ├── systems/
     │   ├── AudioSystem.js          # Web Audio API music & SFX synthesizer
+    │   ├── EventBus.js             # Scene-to-UI event channel
+    │   ├── LevelBuilder.js         # Terrain, hazards, pickups, and stage props
     │   ├── SaveManager.js          # localStorage save & settings manager
     │   └── TextureGenerator.js     # Procedural pixel-art sprite & tile generator
     └── ui/
@@ -90,6 +96,8 @@ jade pyrometer/
         ├── MenuController.js       # Menus, modals, level select, end screens
         └── TouchControls.js        # Mobile touch button handler
 ```
+
+The browser checks live in `tests/level-data.test.html` and `tests/game-smoke.test.html`.
 
 ---
 
