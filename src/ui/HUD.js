@@ -41,6 +41,16 @@ window.G1694.HUD = (function () {
         gameScene.togglePause();
       }
     });
+
+    if (window.G1694.EventBus) {
+      window.G1694.EventBus.on("hud:update", (data) => update(data));
+      window.G1694.EventBus.on("hud:toast", (payload) => {
+        if (payload) showToast(payload.title, payload.body, payload.ms);
+      });
+      window.G1694.EventBus.on("sound:changed", (payload) => {
+        if (payload) syncSoundIcon(!!payload.muted);
+      });
+    }
   }
 
   function show() {

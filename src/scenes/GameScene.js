@@ -344,7 +344,11 @@ window.G1694.GameScene = class GameScene extends Phaser.Scene {
   }
 
   showToast(title, body, ms = 3000) {
-    window.G1694.HUD.showToast(title, body, ms);
+    if (window.G1694.EventBus) {
+      window.G1694.EventBus.emit("hud:toast", { title, body, ms });
+    } else {
+      window.G1694.HUD.showToast(title, body, ms);
+    }
   }
 
   addScore(points) {
@@ -676,7 +680,7 @@ window.G1694.GameScene = class GameScene extends Phaser.Scene {
     const startX = this.levelData.spawn.tx * 32;
     const progress = (this.player.x - startX) / Math.max(1, goalX - startX);
 
-    window.G1694.HUD.update({
+    const payload = {
       hearts: this.player.hearts,
       maxHearts: this.player.maxHearts,
       lives: this.player.lives,
@@ -686,7 +690,13 @@ window.G1694.GameScene = class GameScene extends Phaser.Scene {
       levelName: this.levelData.name,
       progress,
       score: this.carryScore + this.stageScore
-    });
+    };
+
+    if (window.G1694.EventBus) {
+      window.G1694.EventBus.emit("hud:update", payload);
+    } else {
+      window.G1694.HUD.update(payload);
+    }
   }
 
   update(time, delta) {
