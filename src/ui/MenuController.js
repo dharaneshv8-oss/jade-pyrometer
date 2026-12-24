@@ -176,8 +176,9 @@ window.G1694.MenuController = (function () {
 
   function showFinalVictory(summary) {
     const stats = window.G1694.SaveManager.getSummaryStats();
+    const totalStages = window.G1694.LevelUtils.getLevelCount();
     document.getElementById("vic-crystals").textContent = `${stats.bestCrystals} / ${stats.maxCrystals}`;
-    document.getElementById("vic-relics").textContent = `${stats.relics} / 5`;
+    document.getElementById("vic-relics").textContent = `${stats.relics} / ${totalStages}`;
     document.getElementById("vic-score").textContent = Math.max(summary.totalScore, stats.totalBestScore);
     showScreen("screen-victory");
   }

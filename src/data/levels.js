@@ -506,3 +506,19 @@ window.G1694.LEVELS = [
     pyrometer: { tx: 138, ty: 14 }
   }
 ];
+
+window.G1694.LevelUtils = {
+  getLevelCount() {
+    return window.G1694.LEVELS.length;
+  },
+  getLevelById(levelId) {
+    const id = Number(levelId);
+    return window.G1694.LEVELS.find((lvl) => lvl.id === id) || window.G1694.LEVELS[0];
+  },
+  getCrystalTargets() {
+    return window.G1694.LEVELS.map((lvl) => lvl.crystals.length);
+  },
+  getTotalCrystalCount() {
+    return window.G1694.LEVELS.reduce((sum, lvl) => sum + lvl.crystals.length, 0);
+  }
+};

@@ -7,6 +7,18 @@ window.G1694.SaveManager = (function () {
   const KEY = window.G1694.CONFIG.STORAGE_KEY;
 
   function getDefaultData() {
+    const utils = window.G1694.LevelUtils;
+    const targets = utils ? utils.getCrystalTargets() : [18, 22, 24, 26, 28];
+    const levels = {};
+    targets.forEach((total, index) => {
+      levels[index + 1] = {
+        completed: false,
+        bestScore: 0,
+        bestCrystals: 0,
+        totalCrystals: total,
+        secretFound: false
+      };
+    });
     return {
       unlockedLevel: 1,
       totalScore: 0,
@@ -17,13 +29,7 @@ window.G1694.SaveManager = (function () {
         difficulty: "normal",
         touchControls: "auto"
       },
-      levels: {
-        1: { completed: false, bestScore: 0, bestCrystals: 0, totalCrystals: 18, secretFound: false },
-        2: { completed: false, bestScore: 0, bestCrystals: 0, totalCrystals: 22, secretFound: false },
-        3: { completed: false, bestScore: 0, bestCrystals: 0, totalCrystals: 24, secretFound: false },
-        4: { completed: false, bestScore: 0, bestCrystals: 0, totalCrystals: 26, secretFound: false },
-        5: { completed: false, bestScore: 0, bestCrystals: 0, totalCrystals: 28, secretFound: false }
-      }
+      levels
     };
   }
 

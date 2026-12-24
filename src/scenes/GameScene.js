@@ -11,7 +11,8 @@ window.G1694.GameScene = class GameScene extends Phaser.Scene {
   init(data) {
     this.levelId = (data && data.levelId) || 1;
     this.carryScore = (data && data.carryScore) || 0;
-    this.levelData = window.G1694.LEVELS.find((l) => l.id === this.levelId) || window.G1694.LEVELS[0];
+    this.levelData = window.G1694.LevelUtils.getLevelById(this.levelId);
+    this.levelId = this.levelData.id;
   }
 
   create() {
