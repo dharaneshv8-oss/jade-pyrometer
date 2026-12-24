@@ -54,182 +54,27 @@ window.G1694.GameScene = class GameScene extends Phaser.Scene {
       blendMode: "ADD"
     }).setDepth(2);
 
-    // Build static ground & platforms
-    this.solids = this.physics.add.staticGroup();
-    this.buildPlatforms(T, biome);
-
-    // Build moving & falling platforms
-    this.movingPlatforms = [];
-    this.movingGroup = this.physics.add.group({ allowGravity: false, immovable: true });
-    this.levelData.movingPlatforms.forEach((cfg) => {
-      const mp = window.G1694.InteractiveObjects.createMovingPlatform(this, {
-        x: cfg.tx * T + 48,
-        y: cfg.ty * T + 10,
-        rangeX: (cfg.rangeTx || 0) * T,
-        rangeY: (cfg.rangeTy || 0) * T,
-        speed: cfg.speed || 1.4,
-        phase: cfg.phase || 0
-      });
-      this.movingGroup.add(mp);
-      this.movingPlatforms.push(mp);
-    });
-
-    this.fallingGroup = this.physics.add.group({ allowGravity: false, immovable: true });
-    this.levelData.fallingPlatforms.forEach((cfg) => {
-      for (let i = 0; i < cfg.count; i++) {
-        const fp = window.G1694.InteractiveObjects.createFallingPlatform(
-          this,
-          (cfg.tx + i) * T + 16,
-          cfg.ty * T + 10
-        );
-        this.fallingGroup.add(fp);
-      }
-    });
-
-    // Hazards: Spikes & Energy Orbs
-    this.hazards = this.physics.add.staticGroup();
-    this.levelData.spikes.forEach((s) => {
-      for (let i = 0; i < s.count; i++) {
-        const sp = this.hazards.create((s.tx + i) * T + 16, s.ty * T - 8, "spikes");
-        sp.setDepth(6);
-        sp.body.setSize(28, 12);
-        sp.body.setOffset(2, 4);
-      }
-    });
-
-    this.orbs = [];
-    this.orbGroup = this.physics.add.group({ allowGravity: false, immovable: true });
-    this.levelData.orbs.forEach((o) => {
-      const orb = this.physics.add.image(o.tx * T + 16, o.ty * T + 16, "energy_orb").setDepth(7);
-      orb.body.setAllowGravity(false);
-      orb.body.setCircle(8, 4, 4);
-      orb.startX = orb.x;
-      orb.startY = orb.y;
-      orb.rangeX = (o.rangeTx || 0) * T;
-      orb.rangeY = (o.rangeTy || 0) * T;
-      orb.speed = o.speed || 2.0;
-      orb.phase = o.phase || 0;
-      this.orbGroup.add(orb);
-      this.orbs.push(orb);
-    });
-
-    // Collectibles
-    this.crystals = this.physics.add.group({ allowGravity: false });
-    this.levelData.crystals.forEach((c, idx) => {
-      const cry = this.crystals.create(c.tx * T + 16, c.ty * T + 16, "crystal").setDepth(7);
-      cry.play("crystal_spin");
-      cry.baseY = cry.y;
-      this.tweens.add({
-        targets: cry,
-        y: cry.baseY - 5,
-        duration: 950 + (idx % 4) * 140,
-        yoyo: true,
-        repeat: -1,
-        ease: "Sine.easeInOut"
-      });
-    });
-
-    this.relicGroup = this.physics.add.group({ allowGravity: false });
-    if (this.levelData.relic) {
-      const r = this.relicGroup.create(
-        this.levelData.relic.tx * T + 16,
-        this.levelData.relic.ty * T + 14,
-        "relic"
-      ).setDepth(7);
-      this.tweens.add({
-        targets: r,
-        y: r.y - 6,
-        duration: 1100,
-        yoyo: true,
-        repeat: -1,
-        ease: "Sine.easeInOut"
-      });
-    }
-
-    this.heartPickups = this.physics.add.group({ allowGravity: false });
-    this.levelData.hearts.forEach((h) => {
-      const heart = this.heartPickups.create(h.tx * T + 16, h.ty * T + 16, "heart").setDepth(7);
-      this.tweens.add({
-        targets: heart,
-        y: heart.y - 5,
-        duration: 900,
-        yoyo: true,
-        repeat: -1
-      });
-    });
-
-    this.keyPickups = this.physics.add.group({ allowGravity: false });
-    this.levelData.keys.forEach((k) => {
-      const keyObj = this.keyPickups.create(k.tx * T + 16, k.ty * T + 16, "key").setDepth(7);
-      keyObj.keyId = k.id;
-      this.tweens.add({
-        targets: keyObj,
-        y: keyObj.y - 5,
-        duration: 1000,
-        yoyo: true,
-        repeat: -1
-      });
-    });
-
-    // Doors & Switches
-    this.doors = [];
-    this.doorGroup = this.physics.add.staticGroup();
-    this.levelData.doors.forEach((d) => {
-      const door = this.doorGroup.create(d.tx * T + 16, d.ty * T - 32, "door_locked").setDepth(6);
-      door.doorId = d.id;
-      door.requiresKey = !!d.requiresKey;
-      door.requiresSwitches = d.requiresSwitches || [];
-      door.isOpen = false;
-      this.doors.push(door);
-    });
-
-    this.switches = [];
-    this.levelData.switches.forEach((sw) => {
-      const sprite = this.add.image(sw.tx * T + 16, sw.ty * T - 16, "switch_off").setDepth(6);
-      sprite.switchId = sw.id;
-      sprite.targetDoor = sw.targetDoor;
-      sprite.activated = false;
-      this.switches.push(sprite);
-    });
-
-    // Checkpoints
-    this.checkpoints = [];
-    this.levelData.checkpoints.forEach((cp) => {
-      const flag = this.add.image(cp.tx * T + 16, cp.ty * T - 24, "checkpoint_off").setDepth(5);
-      flag.activated = false;
-      this.checkpoints.push(flag);
-    });
-
-    // Lore Tablets
-    this.tablets = [];
-    this.levelData.tablets.forEach((tb) => {
-      const tab = this.add.image(tb.tx * T + 16, tb.ty * T - 17, "tablet").setDepth(5);
-      tab.loreTitle = tb.title;
-      tab.loreText = tb.text;
-      this.tablets.push(tab);
-    });
-
-    // Exit Portal or Final Jade Pyrometer
-    this.exitPortal = null;
-    this.pyrometer = null;
-    if (this.levelData.exit) {
-      const ex = this.levelData.exit;
-      this.exitPortal = this.add.image(ex.tx * T + 16, ex.ty * T - 32, "exit_portal").setDepth(5);
-      this.add.circle(this.exitPortal.x, this.exitPortal.y, 38, 0x3ef7a6, 0.14).setDepth(4);
-    }
-    if (this.levelData.pyrometer) {
-      const py = this.levelData.pyrometer;
-      this.pyrometer = this.add.image(py.tx * T + 16, py.ty * T - 40, "pyrometer").setDepth(6);
-      this.pyroGlow = this.add.circle(this.pyrometer.x, this.pyrometer.y, 56, 0x3ef7a6, 0.2).setDepth(4);
-      this.tweens.add({
-        targets: this.pyroGlow,
-        scale: 1.25,
-        alpha: 0.36,
-        duration: 1200,
-        yoyo: true,
-        repeat: -1
-      });
-    }
+    // Build level terrain, hazards, collectibles, and interactive props
+    const built = window.G1694.LevelBuilder.buildStage(this, this.levelData);
+    this.solids = built.solids;
+    this.movingPlatforms = built.movingPlatforms;
+    this.movingGroup = built.movingGroup;
+    this.fallingGroup = built.fallingGroup;
+    this.hazards = built.hazards;
+    this.orbs = built.orbs;
+    this.orbGroup = built.orbGroup;
+    this.crystals = built.crystals;
+    this.relicGroup = built.relicGroup;
+    this.heartPickups = built.heartPickups;
+    this.keyPickups = built.keyPickups;
+    this.doors = built.doors;
+    this.doorGroup = built.doorGroup;
+    this.switches = built.switches;
+    this.checkpoints = built.checkpoints;
+    this.tablets = built.tablets;
+    this.exitPortal = built.exitPortal;
+    this.pyrometer = built.pyrometer;
+    this.pyroGlow = built.pyroGlow;
 
     // Player
     const maxHearts = window.G1694.SaveManager.getMaxHearts();
@@ -295,18 +140,6 @@ window.G1694.GameScene = class GameScene extends Phaser.Scene {
     this.syncHUD();
 
     this.showToast(this.levelData.name, this.levelData.subtitle, 3200);
-  }
-
-  buildPlatforms(T, biome) {
-    this.levelData.platforms.forEach((p) => {
-      for (let row = 0; row < p.h; row++) {
-        const key = row === 0 ? `tile_${biome}_top` : `tile_${biome}_body`;
-        for (let col = 0; col < p.w; col++) {
-          const tile = this.solids.create((p.tx + col) * T + 16, (p.ty + row) * T + 16, key);
-          tile.setDepth(4);
-        }
-      }
-    });
   }
 
   spawnBurst(x, y, texture, count = 10) {
