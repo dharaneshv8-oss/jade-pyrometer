@@ -704,3 +704,38 @@ kbd {
     font-size: 14px;
   }
 }
+
+@media (max-width: 480px) {
+  .hud {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "left right"
+      "center center";
+    row-gap: 4px;
+  }
+  .hud-left {
+    grid-area: left;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .hud-center {
+    grid-area: center;
+    justify-self: center;
+    padding: 3px 8px;
+  }
+  .hud-right {
+    grid-area: right;
+    gap: 4px;
+  }
+  .hud-pill {
+    gap: 4px;
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+  .icon-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+  }
+}
