@@ -10,6 +10,12 @@ window.G1694.TouchControls = (function () {
     jump: false,
     interact: false
   };
+  const activePointers = {
+    left: new Set(),
+    right: new Set(),
+    jump: new Set(),
+    interact: new Set()
+  };
 
   let container = null;
   let inGameplay = false;
@@ -25,20 +31,24 @@ window.G1694.TouchControls = (function () {
   function bindButton(el, key) {
     const activate = (e) => {
       e.preventDefault();
+      if (activePointers[key].has(e.pointerId)) return;
       window.G1694.AudioSystem.unlock();
-      state[key] = true;
-      el.classList.add("active");
+      activePointers[key].add(e.pointerId);
+      el.setPointerCapture(e.pointerId);
+      state[key] = activePointers[key].size > 0;
+      el.classList.toggle("active", state[key]);
     };
     const deactivate = (e) => {
       e.preventDefault();
-      state[key] = false;
-      el.classList.remove("active");
+      activePointers[key].delete(e.pointerId);
+      state[key] = activePointers[key].size > 0;
+      el.classList.toggle("active", state[key]);
     };
 
     el.addEventListener("pointerdown", activate);
     el.addEventListener("pointerup", deactivate);
     el.addEventListener("pointercancel", deactivate);
-    el.addEventListener("pointerleave", deactivate);
+    el.addEventListener("lostpointercapture", deactivate);
   }
 
   function init() {
@@ -52,10 +62,10 @@ window.G1694.TouchControls = (function () {
   function setGameplayActive(active) {
     inGameplay = active;
     if (!active) {
-      state.left = false;
-      state.right = false;
-      state.jump = false;
-      state.interact = false;
+      Object.keys(state).forEach((key) => {
+        state[key] = false;
+        activePointers[key].clear();
+      });
     }
     refreshVisibility();
   }
