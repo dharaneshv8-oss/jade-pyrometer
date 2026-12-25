@@ -47,6 +47,10 @@ Open `tests/level-data.test.html` directly in a browser to check stage IDs, map 
 
 Start the local HTTP server, then open `http://localhost:8194/tests/game-smoke.test.html`. The browser-based smoke checks boot the Phaser game, initialize all five stages, verify their collectibles and goals, and exercise pause/resume. No package installation is required.
 
+Additional browser unit test suites:
+- `tests/score-system.test.html` — Crystal combo multipliers, window expiration, and stage timer formatting.
+- `tests/event-bus.test.html` — `EventBus` publish/subscribe, `once`, unsubscribe, and error isolation.
+
 ---
 
 ## Controls
@@ -57,6 +61,14 @@ Start the local HTTP server, then open `http://localhost:8194/tests/game-smoke.t
 | Jump & Double Jump | `SPACE`, `W`, or `↑` | On-screen `▲` |
 | Interact (Switches, Doors, Tablets, Pyrometer) | `E` | On-screen `E` |
 | Pause / Resume | `ESC` or `P` | Top-right `⏸` button |
+| Quick Mute / Unmute | `M` | Top-right `🔊` button |
+| Quick Restart Stage | `R` | Pause menu `Restart` |
+
+---
+
+## Deployment
+
+This project is a static site with zero build step and includes `vercel.json` with cache headers for `lib/phaser.min.js`. Connect the repository directly to **Vercel** (or any static host) with no build command and `.` as the output directory.
 
 ---
 
