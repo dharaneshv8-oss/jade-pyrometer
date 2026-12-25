@@ -354,6 +354,21 @@ window.G1694.MenuController = (function () {
       showMainMenu();
     });
 
+    // Close top-most secondary modal on Escape key
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      const modalIds = ["screen-settings", "screen-howto", "screen-levels"];
+      for (const id of modalIds) {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains("hidden")) {
+          e.stopPropagation();
+          clickSFX();
+          hideScreen(id);
+          return;
+        }
+      }
+    });
+
     syncSettingsInputs();
   }
 
