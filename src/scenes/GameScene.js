@@ -142,6 +142,17 @@ window.G1694.GameScene = class GameScene extends Phaser.Scene {
     window.G1694.TouchControls.setGameplayActive(true);
     this.syncHUD();
 
+    // Auto-pause when window loses focus during active gameplay
+    this.onWindowBlur = () => {
+      if (!this.isPaused && !this.isStageEnded && this.scene.isActive()) {
+        this.togglePause();
+      }
+    };
+    window.addEventListener("blur", this.onWindowBlur);
+    this.events.once("shutdown", () => {
+      window.removeEventListener("blur", this.onWindowBlur);
+    });
+
     this.showToast(this.levelData.name, this.levelData.subtitle, 3200);
   }
 
