@@ -61,6 +61,12 @@ window.G1694.Enemy = class Enemy extends Phaser.Physics.Arcade.Sprite {
   update(time) {
     if (this.defeated || !this.active) return;
 
+    const cam = this.scene.cameras && this.scene.cameras.main;
+    if (cam && Math.abs(this.x - (cam.scrollX + cam.width * 0.5)) > cam.width * 0.95) {
+      this.setVelocityX(0);
+      return;
+    }
+
     if (this.x <= this.minX) {
       this.dir = 1;
     } else if (this.x >= this.maxX) {
