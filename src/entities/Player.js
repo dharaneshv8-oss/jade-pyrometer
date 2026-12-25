@@ -170,6 +170,15 @@ window.G1694.Player = class Player extends Phaser.Physics.Arcade.Sprite {
       this.jumpsUsed = 0;
       if (!this.wasOnGround && this.body.velocity.y >= 0) {
         this.scene.spawnBurst(this.x, this.y + 14, "particle_dust", 4);
+        window.G1694.AudioSystem.playSFX("land");
+        this.scene.tweens.add({
+          targets: this,
+          scaleX: 1.18,
+          scaleY: 0.84,
+          duration: 85,
+          yoyo: true,
+          ease: "Sine.easeOut"
+        });
       }
     } else {
       this.coyoteTimer = Math.max(0, this.coyoteTimer - delta);
@@ -192,12 +201,28 @@ window.G1694.Player = class Player extends Phaser.Physics.Arcade.Sprite {
         this.jumpBufferTimer = 0;
         window.G1694.AudioSystem.playSFX("jump");
         this.scene.spawnBurst(this.x, this.y + 12, "particle_dust", 6);
+        this.scene.tweens.add({
+          targets: this,
+          scaleX: 0.86,
+          scaleY: 1.16,
+          duration: 95,
+          yoyo: true,
+          ease: "Sine.easeOut"
+        });
       } else if (this.jumpsUsed < 2) {
         this.setVelocityY(CFG.DOUBLE_JUMP_VELOCITY);
         this.jumpsUsed = 2;
         this.jumpBufferTimer = 0;
         window.G1694.AudioSystem.playSFX("doubleJump");
         this.scene.spawnBurst(this.x, this.y + 12, "particle_jade", 10);
+        this.scene.tweens.add({
+          targets: this,
+          scaleX: 0.84,
+          scaleY: 1.18,
+          duration: 100,
+          yoyo: true,
+          ease: "Sine.easeOut"
+        });
       }
     }
 
