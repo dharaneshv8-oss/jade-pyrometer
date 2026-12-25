@@ -11,6 +11,7 @@ window.G1694.AudioSystem = (function () {
   let currentTrack = null;
   let musicTimer = null;
   let stepIndex = 0;
+  let isPaused = false;
 
   // Pentatonic & Dorian scales for atmospheric jade fantasy music
   const TRACKS = {
@@ -79,9 +80,15 @@ window.G1694.AudioSystem = (function () {
     if (!ctx || !musicGain || !sfxGain) return;
     const settings = window.G1694.SaveManager.getSettings();
     const muted = !!settings.muted;
+    const duck = isPaused ? (window.G1694.CONFIG.AUDIO ? window.G1694.CONFIG.AUDIO.PAUSE_DUCK_FACTOR : 0.35) : 1;
     const now = ctx.currentTime;
-    musicGain.gain.setTargetAtTime(muted ? 0 : settings.musicVolume * 0.18, now, 0.03);
+    musicGain.gain.setTargetAtTime(muted ? 0 : settings.musicVolume * 0.18 * duck, now, 0.04);
     sfxGain.gain.setTargetAtTime(muted ? 0 : settings.sfxVolume * 0.35, now, 0.02);
+  }
+
+  function setPaused(paused) {
+    isPaused = !!paused;
+    applyVolumes();
   }
 
   function playTone(freq, duration, type, targetGain, delay = 0, slideTo = null, volScale = 1) {
@@ -169,6 +176,15 @@ window.G1694.AudioSystem = (function () {
         playTone(380, 0.16, "sine", sfxGain, 0, 760, 0.95);
         playTone(570, 0.12, "triangle", sfxGain, 0.04, 880, 0.6);
         break;
+      case "land":
+        playTone(130, 0.06, "triangle", sfxGain, 0, 80, 0.32);
+        break;
+      case "pause":
+        playTone(440, 0.07, "sine", sfxGain, 0, 330, 0.55);
+        break;
+      case "resume":
+        playTone(330, 0.07, "sine", sfxGain, 0, 440, 0.55);
+        break;
       case "crystal":
         playTone(740, 0.1, "sine", sfxGain, 0, 987, 0.9);
         playTone(1174, 0.16, "triangle", sfxGain, 0.05, null, 0.8);
@@ -222,11 +238,23 @@ window.G1694.AudioSystem = (function () {
     }
   }
 
+  function playCrystal(multiplier = 1) {
+    const audio = ensureContext();
+    if (!audio) return;
+    const settings = window.G1694.SaveManager.getSettings();
+    if (settings.muted || settings.sfxVolume <= 0.01) return;
+    const pitchBoost = Math.pow(1.08, Math.max(0, Math.min(6, multiplier - 1)));
+    playTone(740 * pitchBoost, 0.1, "sine", sfxGain, 0, 987 * pitchBoost, 0.9);
+    playTone(1174 * pitchBoost, 0.16, "triangle", sfxGain, 0.05, null, 0.8);
+  }
+
   return {
     unlock,
     applyVolumes,
+    setPaused,
     startMusic,
     stopMusic,
+    playCrystal,
     playSFX
   };
 })();
