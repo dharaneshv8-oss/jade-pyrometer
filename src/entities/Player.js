@@ -45,6 +45,7 @@ window.G1694.Player = class Player extends Phaser.Physics.Arcade.Sprite {
     this.wasJumpDown = false;
     this.wasInteractDown = false;
     this.wasOnGround = false;
+    this.nextDustAt = 0;
 
     // Floating [E] prompt above player when near interactive object
     this.promptText = scene.add
@@ -244,6 +245,10 @@ window.G1694.Player = class Player extends Phaser.Physics.Arcade.Sprite {
       this.setFrame(this.body.velocity.y < 0 ? 4 : 5);
     } else if (Math.abs(this.body.velocity.x) > 15) {
       this.play("player_walk", true);
+      if (time >= this.nextDustAt) {
+        this.nextDustAt = time + 220;
+        this.scene.spawnBurst(this.x, this.y + 14, "particle_dust", 2);
+      }
     } else {
       this.play("player_idle", true);
     }
