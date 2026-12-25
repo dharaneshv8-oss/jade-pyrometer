@@ -151,6 +151,9 @@ window.G1694.GameScene = class GameScene extends Phaser.Scene {
     window.addEventListener("blur", this.onWindowBlur);
     this.events.once("shutdown", () => {
       window.removeEventListener("blur", this.onWindowBlur);
+      if (window.G1694.AudioSystem.setPaused) {
+        window.G1694.AudioSystem.setPaused(false);
+      }
     });
 
     this.showToast(this.levelData.name, this.levelData.subtitle, 3200);
