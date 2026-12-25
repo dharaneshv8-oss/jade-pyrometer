@@ -1,0 +1,18 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+
+# VS Code local settings
+.vscode/
+
+# Logs & temporary files
+*.log
+tmp/
+temp/
+
+# Node (if used for local tooling)
+node_modules/
