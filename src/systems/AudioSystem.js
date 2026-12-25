@@ -60,10 +60,14 @@ window.G1694.AudioSystem = (function () {
   };
 
   function ensureContext() {
-    if (!ctx) {
+    if (!ctx || ctx.state === "closed") {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return null;
-      ctx = new AudioCtx();
+      try {
+        ctx = new AudioCtx();
+      } catch (err) {
+        return null;
+      }
       musicGain = ctx.createGain();
       sfxGain = ctx.createGain();
       musicGain.connect(ctx.destination);
