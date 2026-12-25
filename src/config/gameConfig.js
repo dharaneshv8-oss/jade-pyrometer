@@ -31,6 +31,15 @@ window.G1694.CONFIG = {
     LIFE_BONUS: 150
   },
 
+  COMBO: {
+    WINDOW_MS: 2200,
+    MAX_MULTIPLIER: 4
+  },
+
+  AUDIO: {
+    PAUSE_DUCK_FACTOR: 0.35
+  },
+
   COLORS: {
     JADE_BRIGHT: 0x3ef7a6,
     JADE_MID: 0x16b877,
