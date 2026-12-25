@@ -26,6 +26,7 @@ window.G1694.GameScene = class GameScene extends Phaser.Scene {
     this.secretFound = false;
     this.keysHeld = 0;
     this.activatedSwitches = new Set();
+    this.runState = window.G1694.ScoreSystem.createRunState();
     this.isPaused = false;
     this.isStageEnded = false;
 
@@ -194,10 +195,17 @@ window.G1694.GameScene = class GameScene extends Phaser.Scene {
     const cy = crystal.y;
     crystal.destroy();
     this.crystalsCollected += 1;
-    this.addScore(window.G1694.CONFIG.SCORE.CRYSTAL);
-    window.G1694.AudioSystem.playSFX("crystal");
+    const combo = window.G1694.ScoreSystem.registerCrystalPickup(this.runState, this.time.now);
+    this.addScore(combo.points);
+    if (window.G1694.AudioSystem.playCrystal) {
+      window.G1694.AudioSystem.playCrystal(combo.multiplier);
+    } else {
+      window.G1694.AudioSystem.playSFX("crystal");
+    }
     this.spawnBurst(cx, cy, "particle_jade", 10);
-    this.showFloatingText(cx, cy - 10, `+${window.G1694.CONFIG.SCORE.CRYSTAL}`, "#3ef7a6");
+    const label = combo.multiplier > 1 ? `+${combo.points} x${combo.multiplier}!` : `+${combo.points}`;
+    const color = combo.multiplier > 1 ? "#ffd166" : "#3ef7a6";
+    this.showFloatingText(cx, cy - 10, label, color);
     this.syncHUD();
   }
 
@@ -520,6 +528,8 @@ window.G1694.GameScene = class GameScene extends Phaser.Scene {
       crystals: this.crystalsCollected,
       totalCrystals: this.totalCrystals,
       keys: this.keysHeld,
+      combo: window.G1694.ScoreSystem.getActiveCombo(this.runState, this.time.now),
+      timerText: window.G1694.ScoreSystem.formatTime(this.runState.elapsedMs),
       levelName: this.levelData.name,
       progress,
       score: this.carryScore + this.stageScore
@@ -538,6 +548,8 @@ window.G1694.GameScene = class GameScene extends Phaser.Scene {
     }
 
     if (this.isPaused || this.isStageEnded) return;
+
+    this.runState.elapsedMs += delta;
 
     // Update moving platforms & oscillating orbs
     this.movingPlatforms.forEach((mp) => window.G1694.InteractiveObjects.updateMovingPlatform(mp, time));
