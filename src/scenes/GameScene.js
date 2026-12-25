@@ -129,9 +129,11 @@ window.G1694.GameScene = class GameScene extends Phaser.Scene {
     // Camera follow
     this.cameras.main.startFollow(this.player, true, 0.1, 0.1);
 
-    // Pause hotkey (ESC / P)
+    // Pause & utility hotkeys (ESC / P / M / R)
     this.escKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
     this.pKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.P);
+    this.muteKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.M);
+    this.restartKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.R);
 
     // Audio & UI Activation
     window.G1694.AudioSystem.unlock();
@@ -502,8 +504,12 @@ window.G1694.GameScene = class GameScene extends Phaser.Scene {
   togglePause() {
     if (this.isStageEnded) return;
     this.isPaused = !this.isPaused;
+    if (window.G1694.AudioSystem.setPaused) {
+      window.G1694.AudioSystem.setPaused(this.isPaused);
+    }
     if (this.isPaused) {
       this.physics.pause();
+      window.G1694.AudioSystem.playSFX("pause");
       window.G1694.TouchControls.setGameplayActive(false);
       window.G1694.MenuController.showPause({
         onResume: () => this.togglePause(),
@@ -511,6 +517,7 @@ window.G1694.GameScene = class GameScene extends Phaser.Scene {
       });
     } else {
       this.physics.resume();
+      window.G1694.AudioSystem.playSFX("resume");
       window.G1694.TouchControls.setGameplayActive(true);
       window.G1694.MenuController.hidePause();
     }
@@ -545,6 +552,19 @@ window.G1694.GameScene = class GameScene extends Phaser.Scene {
   update(time, delta) {
     if (Phaser.Input.Keyboard.JustDown(this.escKey) || Phaser.Input.Keyboard.JustDown(this.pKey)) {
       this.togglePause();
+    }
+
+    if (Phaser.Input.Keyboard.JustDown(this.muteKey)) {
+      window.G1694.AudioSystem.unlock();
+      const s = window.G1694.SaveManager.getSettings();
+      window.G1694.SaveManager.updateSettings({ muted: !s.muted });
+      window.G1694.AudioSystem.applyVolumes();
+      window.G1694.MenuController.syncSoundUI();
+    }
+
+    if (!this.isPaused && !this.isStageEnded && Phaser.Input.Keyboard.JustDown(this.restartKey)) {
+      window.G1694.MenuController.startLevel(this.levelId, this.carryScore);
+      return;
     }
 
     if (this.isPaused || this.isStageEnded) return;
