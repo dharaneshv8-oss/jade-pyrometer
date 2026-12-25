@@ -185,7 +185,24 @@ window.G1694.LevelBuilder = (function () {
     if (levelData.exit) {
       const ex = levelData.exit;
       exitPortal = scene.add.image(ex.tx * T + 16, ex.ty * T - 32, "exit_portal").setDepth(5);
-      scene.add.circle(exitPortal.x, exitPortal.y, 38, 0x3ef7a6, 0.14).setDepth(4);
+      const portalGlow = scene.add.circle(exitPortal.x, exitPortal.y, 38, 0x3ef7a6, 0.14).setDepth(4);
+      scene.tweens.add({
+        targets: exitPortal,
+        y: exitPortal.y - 4,
+        duration: 1500,
+        yoyo: true,
+        repeat: -1,
+        ease: "Sine.easeInOut"
+      });
+      scene.tweens.add({
+        targets: portalGlow,
+        scale: 1.18,
+        alpha: 0.28,
+        duration: 1400,
+        yoyo: true,
+        repeat: -1,
+        ease: "Sine.easeInOut"
+      });
     }
     if (levelData.pyrometer) {
       const py = levelData.pyrometer;
