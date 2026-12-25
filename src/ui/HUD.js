@@ -6,6 +6,7 @@ window.G1694 = window.G1694 || {};
 
 window.G1694.HUD = (function () {
   const els = {};
+  const lastState = {};
   let toastTimeout = null;
 
   function init() {
@@ -15,8 +16,11 @@ window.G1694.HUD = (function () {
     els.crystals = document.getElementById("hud-crystals");
     els.keyPill = document.getElementById("hud-key-pill");
     els.keys = document.getElementById("hud-keys");
+    els.comboPill = document.getElementById("hud-combo-pill");
+    els.combo = document.getElementById("hud-combo");
     els.levelName = document.getElementById("hud-level-name");
     els.progressFill = document.getElementById("hud-progress-fill");
+    els.timer = document.getElementById("hud-timer");
     els.score = document.getElementById("hud-score");
     els.btnSound = document.getElementById("btn-hud-sound");
     els.btnPause = document.getElementById("btn-hud-pause");
@@ -63,35 +67,86 @@ window.G1694.HUD = (function () {
   }
 
   function update(data) {
-    // Hearts
-    let heartHtml = "";
-    for (let i = 0; i < data.maxHearts; i++) {
-      heartHtml += `<span class="heart ${i < data.hearts ? "full" : "empty"}">♥</span>`;
+    if (!data || !els.root) return;
+
+    // Hearts (dirty-checked to avoid per-frame innerHTML churn)
+    const heartKey = `${data.hearts}/${data.maxHearts}`;
+    if (lastState.heartKey !== heartKey && els.hearts) {
+      lastState.heartKey = heartKey;
+      let heartHtml = "";
+      for (let i = 0; i < data.maxHearts; i++) {
+        heartHtml += `<span class="heart ${i < data.hearts ? "full" : "empty"}">♥</span>`;
+      }
+      els.hearts.innerHTML = heartHtml;
     }
-    els.hearts.innerHTML = heartHtml;
-    els.lives.textContent = `x${data.lives}`;
+
+    const livesText = `x${data.lives}`;
+    if (lastState.livesText !== livesText && els.lives) {
+      lastState.livesText = livesText;
+      els.lives.textContent = livesText;
+    }
 
     // Crystals & Keys
-    els.crystals.textContent = `${data.crystals} / ${data.totalCrystals}`;
-    if (data.keys > 0) {
-      els.keyPill.classList.remove("hidden");
-      els.keys.textContent = String(data.keys);
-    } else {
-      els.keyPill.classList.add("hidden");
+    const crystalText = `${data.crystals} / ${data.totalCrystals}`;
+    if (lastState.crystalText !== crystalText && els.crystals) {
+      lastState.crystalText = crystalText;
+      els.crystals.textContent = crystalText;
+    }
+
+    if (lastState.keys !== data.keys && els.keyPill && els.keys) {
+      lastState.keys = data.keys;
+      if (data.keys > 0) {
+        els.keyPill.classList.remove("hidden");
+        els.keys.textContent = String(data.keys);
+      } else {
+        els.keyPill.classList.add("hidden");
+      }
+    }
+
+    // Combo multiplier
+    const combo = Number(data.combo) || 0;
+    if (lastState.combo !== combo && els.comboPill && els.combo) {
+      lastState.combo = combo;
+      if (combo > 1) {
+        els.comboPill.classList.remove("hidden");
+        els.combo.textContent = `x${combo}`;
+      } else {
+        els.comboPill.classList.add("hidden");
+      }
     }
 
     // Level & Progress
-    els.levelName.textContent = data.levelName;
-    const pct = Math.max(0, Math.min(100, Math.round((data.progress || 0) * 100)));
-    els.progressFill.style.width = `${pct}%`;
+    if (lastState.levelName !== data.levelName && els.levelName) {
+      lastState.levelName = data.levelName;
+      els.levelName.textContent = data.levelName;
+    }
+    const safeProgress = Number.isFinite(data.progress) ? data.progress : 0;
+    const pct = Math.max(0, Math.min(100, Math.round(safeProgress * 100)));
+    if (lastState.pct !== pct && els.progressFill) {
+      lastState.pct = pct;
+      els.progressFill.style.width = `${pct}%`;
+    }
+
+    // Stage Timer
+    if (typeof data.timerText === "string" && lastState.timerText !== data.timerText && els.timer) {
+      lastState.timerText = data.timerText;
+      els.timer.textContent = data.timerText;
+    }
 
     // Score
-    els.score.textContent = String(data.score).padStart(5, "0");
+    const safeScore = Number.isFinite(data.score) ? Math.max(0, Math.floor(data.score)) : 0;
+    const scoreText = String(safeScore).padStart(5, "0");
+    if (lastState.scoreText !== scoreText && els.score) {
+      lastState.scoreText = scoreText;
+      els.score.textContent = scoreText;
+    }
   }
 
   function syncSoundIcon(muted) {
     if (els.btnSound) {
       els.btnSound.textContent = muted ? "🔇" : "🔊";
+      els.btnSound.setAttribute("aria-pressed", String(!!muted));
+      els.btnSound.setAttribute("aria-label", muted ? "Unmute Sound" : "Mute Sound");
     }
   }
 
